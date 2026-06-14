@@ -1,0 +1,94 @@
+.page { padding: 40px 36px; max-width: 860px; }
+
+.header { margin-bottom: 28px; }
+.title  { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+.metricTabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab:hover { border-color: var(--border-light); color: var(--text-primary); }
+
+.tabActive {
+  background: rgba(0, 229, 255, 0.08);
+  border-color: var(--tab-color, var(--accent-cyan));
+  color: var(--tab-color, var(--accent-cyan));
+}
+
+.chartCard { padding: 20px; margin-bottom: 24px; }
+
+/* Tooltip */
+.tooltip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+.tooltipLabel { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.tooltipValue { font-family: var(--font-mono); font-size: 15px; color: var(--text-primary); font-weight: 500; }
+
+/* Table */
+.table { display: flex; flex-direction: column; gap: 4px; }
+
+.tableHead {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1.1fr;
+  padding: 0 16px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1.1fr;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+
+.tableRow:hover { border-color: var(--border-light); }
+
+.tableRowBest {
+  border-color: rgba(0, 229, 255, 0.25);
+  background: rgba(0, 229, 255, 0.04);
+}
+
+.modelName { font-weight: 600; color: var(--text-primary); }
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}

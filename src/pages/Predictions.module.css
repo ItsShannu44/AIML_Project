@@ -1,0 +1,95 @@
+.page { padding: 40px 36px; max-width: 940px; }
+.header { margin-bottom: 28px; }
+.title  { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+.chartCard { padding: 20px; margin-bottom: 24px; }
+.chartTitle { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 16px; }
+
+.tooltip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.table { display: flex; flex-direction: column; gap: 4px; margin-bottom: 24px; }
+
+.tableHead {
+  display: grid;
+  grid-template-columns: 36px 1fr 1fr 1fr 80px 110px 80px;
+  padding: 0 16px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 36px 1fr 1fr 1fr 80px 110px 80px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+.tableRow:hover { border-color: var(--border-light); }
+
+.mono { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+.pos  { color: var(--accent-emerald) !important; }
+.neg  { color: var(--accent-rose) !important; }
+
+.riskBadge {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid;
+  letter-spacing: 0.04em;
+}
+
+.ok   { font-size: 11px; color: var(--accent-emerald); font-family: var(--font-mono); }
+.warn { font-size: 11px; color: var(--accent-amber); font-family: var(--font-mono); }
+
+/* Thresholds */
+.thresholds {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.thresholdTitle {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.thresholdRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

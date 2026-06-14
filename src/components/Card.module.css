@@ -1,0 +1,11 @@
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:has(--glow-color) {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--glow-color) 20%, transparent);
+}
