@@ -295,3 +295,17 @@
 }
 .engKey { color: var(--text-muted); text-transform: capitalize; }
 .engVal { color: var(--text-secondary); }
+
+.presetRow {
+  display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap;
+}
+.presetLabel {
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.1em; color:var(--text-muted);
+}
+.presetBtn {
+  padding:6px 14px; border-radius:6px; border:1px solid var(--border);
+  background:var(--bg-surface); color:var(--text-secondary); font-size:12px;
+  font-weight:600; cursor:pointer; font-family:var(--font-display); transition:all 0.15s;
+}
+.presetBtn:hover { border-color:var(--accent-cyan); color:var(--accent-cyan); }

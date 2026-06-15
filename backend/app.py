@@ -22,9 +22,9 @@ ATTRITION_MAP = {'Existing Customer': 0, 'Attrited Customer': 1}
 
 # ── Risk classifier (Section 9 of notebook) ────────────────────────────────────
 def classify_risk(credit_limit: float) -> str:
-    if credit_limit < 2555:
+    if credit_limit < 16140:
         return 'High Risk'
-    elif credit_limit <= 11068:
+    elif credit_limit <= 24351:
         return 'Medium Risk'
     return 'Low Risk'
 

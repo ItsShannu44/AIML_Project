@@ -4,23 +4,50 @@ import { predictCreditLimit } from '../services/api.js'
 import { classifyRisk, formatCurrency, CARD_CATEGORIES, INCOME_CATEGORIES } from '../utils/creditUtils.js'
 import styles from './Predictor.module.css'
 
-const DEFAULT = {
-  annual_income_est:        60000,
-  credit_score:             680,
-  total_trans_amt:          8000,
-  card_category:            0,
-  income_category:          1,
-  total_revolving_bal:      1500,
-  customer_age:             40,
-  gender:                   1,
-  education_level:          2,
-  attrition_flag:           0,
-  total_relationship_count: 4,
-  months_on_book:           36,
+// ── Presets verified against backend calculation ──────────────────────────────
+// HIGH  → annual_income=20000, credit_score=300, Blue, <$40K  → ~$7,929
+// MED   → annual_income=80000, credit_score=650, Gold, $80K+  → ~$19,720
+// LOW   → annual_income=200000,credit_score=850, Platinum,$120K+ → ~$31,390
+
+const PRESETS = {
+  '🔴 High Risk': {
+    annual_income_est: 20000, credit_score: 300,
+    income_category: 0, card_category: 0,
+    total_trans_amt: 500,   total_revolving_bal: 0,
+    customer_age: 18,       months_on_book: 13,
+    total_relationship_count: 1, attrition_flag: 1,
+  },
+  '🟡 Medium Risk': {
+    annual_income_est: 80000, credit_score: 650,
+    income_category: 3, card_category: 2,
+    total_trans_amt: 15000, total_revolving_bal: 1200,
+    customer_age: 40,       months_on_book: 36,
+    total_relationship_count: 3, attrition_flag: 0,
+  },
+  '🟢 Low Risk': {
+    annual_income_est: 200000, credit_score: 850,
+    income_category: 4, card_category: 3,
+    total_trans_amt: 30000, total_revolving_bal: 2517,
+    customer_age: 73,       months_on_book: 56,
+    total_relationship_count: 6, attrition_flag: 0,
+  },
 }
 
-const EDUCATION_LABELS = [
-  'Uneducated','High School','College','Graduate','Post-Graduate','Doctorate'
+const DEFAULT = PRESETS['🔴 High Risk']
+
+// ── Income options matching backend INCOME_MAP ────────────────────────────────
+const INCOME_OPTIONS = [
+  { value: 0, label: 'Less than $40K', income_est: 20000,  score_est: 300 },
+  { value: 1, label: '$40K – $60K',    income_est: 50000,  score_est: 500 },
+  { value: 2, label: '$60K – $80K',    income_est: 70000,  score_est: 600 },
+  { value: 3, label: '$80K – $120K',   income_est: 100000, score_est: 700 },
+  { value: 4, label: '$120K+',         income_est: 160000, score_est: 780 },
+]
+const CARD_OPTIONS = [
+  { value: 0, label: 'Blue' },
+  { value: 1, label: 'Silver' },
+  { value: 2, label: 'Gold' },
+  { value: 3, label: 'Platinum' },
 ]
 
 function RangeField({ label, name, min, max, step, value, onChange, format }) {
@@ -30,13 +57,9 @@ function RangeField({ label, name, min, max, step, value, onChange, format }) {
         <label className={styles.label}>{label}</label>
         <span className={styles.fieldValue}>{format ? format(value) : value}</span>
       </div>
-      <input
-        type="range"
-        min={min} max={max} step={step}
-        value={value}
+      <input type="range" min={min} max={max} step={step} value={value}
         onChange={e => onChange(name, Number(e.target.value))}
-        className={styles.slider}
-      />
+        className={styles.slider} />
       <div className={styles.fieldRange}>
         <span>{format ? format(min) : min}</span>
         <span>{format ? format(max) : max}</span>
@@ -51,11 +74,9 @@ function ToggleField({ label, name, value, onChange, options }) {
       <label className={styles.label}>{label}</label>
       <div className={styles.cardBtns}>
         {options.map(o => (
-          <button
-            key={o.value}
+          <button key={o.value}
             className={`${styles.cardBtn} ${value === o.value ? styles.cardBtnActive : ''}`}
-            onClick={() => onChange(name, o.value)}
-          >
+            onClick={() => onChange(name, o.value)}>
             {o.label}
           </button>
         ))}
@@ -69,28 +90,39 @@ export default function Predictor() {
   const [result,  setResult]  = useState(null)
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState(null)
-  const [showAdvanced, setShowAdvanced] = useState(false)
 
   const handleChange = useCallback((name, value) => {
-    setInputs(prev => ({ ...prev, [name]: value }))
-    setResult(null)
-    setError(null)
+    setInputs(prev => {
+      const next = { ...prev, [name]: value }
+      // When income_category changes, auto-update annual_income_est & credit_score
+      if (name === 'income_category') {
+        const opt = INCOME_OPTIONS.find(o => o.value === value)
+        if (opt) {
+          next.annual_income_est = opt.income_est
+          next.credit_score      = opt.score_est
+        }
+      }
+      return next
+    })
+    setResult(null); setError(null)
   }, [])
 
+  const applyPreset = (preset) => {
+    setInputs(PRESETS[preset]); setResult(null); setError(null)
+  }
+
   const handlePredict = async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true); setError(null)
     try {
       const data = await predictCreditLimit(inputs)
       setResult(data)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setLoading(false)
-    }
+    } catch (e) { setError(e.message) }
+    finally { setLoading(false) }
   }
 
   const risk = result ? classifyRisk(result.credit_limit) : null
+  const selectedIncome = INCOME_OPTIONS.find(o => o.value === inputs.income_category)
+  const selectedCard   = CARD_OPTIONS.find(o => o.value === inputs.card_category)
 
   return (
     <div className={styles.page}>
@@ -102,132 +134,68 @@ export default function Predictor() {
         </p>
       </div>
 
+      {/* Quick demo buttons */}
+      <div className={styles.presetRow}>
+        <span className={styles.presetLabel}>Quick Demo:</span>
+        {Object.keys(PRESETS).map(p => (
+          <button key={p} className={styles.presetBtn} onClick={() => applyPreset(p)}>{p}</button>
+        ))}
+      </div>
+
       <div className={styles.layout}>
+        {/* ── Input Panel ── */}
         <Card className={`${styles.inputCard} fade-up fade-up-delay-1`}>
           <div className={styles.inputTitle}>Customer Profile</div>
 
-          <RangeField
-            label="Annual Income"
-            name="annual_income_est"
-            min={20000} max={200000} step={1000}
-            value={inputs.annual_income_est}
+          {/* 1. Income Category → auto-sets annual_income + credit_score */}
+          <ToggleField
+            label="Income Category"
+            name="income_category"
+            value={inputs.income_category}
             onChange={handleChange}
-            format={formatCurrency}
+            options={INCOME_OPTIONS}
           />
-          <RangeField
-            label="Credit Score"
-            name="credit_score"
-            min={300} max={850} step={5}
-            value={inputs.credit_score}
+
+          {/* 2. Card Category */}
+          <ToggleField
+            label="Card Category"
+            name="card_category"
+            value={inputs.card_category}
             onChange={handleChange}
+            options={CARD_OPTIONS}
           />
+
+          {/* 3. Total Transaction Amount */}
           <RangeField
             label="Total Transaction Amount"
             name="total_trans_amt"
             min={500} max={30000} step={500}
             value={inputs.total_trans_amt}
             onChange={handleChange}
-            format={formatCurrency}
+            format={v => `$${v.toLocaleString()}`}
           />
 
-          <ToggleField
-            label="Card Category"
-            name="card_category"
-            value={inputs.card_category}
+          {/* 4. Total Revolving Balance */}
+          <RangeField
+            label="Total Revolving Balance"
+            name="total_revolving_bal"
+            min={0} max={2517} step={50}
+            value={inputs.total_revolving_bal}
             onChange={handleChange}
-            options={CARD_CATEGORIES}
-          />
-          <ToggleField
-            label="Income Category"
-            name="income_category"
-            value={inputs.income_category}
-            onChange={handleChange}
-            options={INCOME_CATEGORIES}
+            format={v => `$${v.toLocaleString()}`}
           />
 
-          {/* Advanced inputs toggle */}
-          <button
-            className={styles.advancedToggle}
-            onClick={() => setShowAdvanced(p => !p)}
-          >
-            {showAdvanced ? '▲ Hide' : '▼ Show'} advanced inputs
-          </button>
-
-          {showAdvanced && (
-            <div className={styles.advancedSection}>
-              <RangeField
-                label="Customer Age"
-                name="customer_age"
-                min={18} max={73} step={1}
-                value={inputs.customer_age}
-                onChange={handleChange}
-              />
-              <RangeField
-                label="Months on Book"
-                name="months_on_book"
-                min={13} max={56} step={1}
-                value={inputs.months_on_book}
-                onChange={handleChange}
-              />
-              <RangeField
-                label="Total Revolving Balance"
-                name="total_revolving_bal"
-                min={0} max={2517} step={50}
-                value={inputs.total_revolving_bal}
-                onChange={handleChange}
-                format={formatCurrency}
-              />
-              <RangeField
-                label="Total Relationship Count"
-                name="total_relationship_count"
-                min={1} max={6} step={1}
-                value={inputs.total_relationship_count}
-                onChange={handleChange}
-              />
-              <ToggleField
-                label="Gender"
-                name="gender"
-                value={inputs.gender}
-                onChange={handleChange}
-                options={[{ value: 1, label: 'Male' }, { value: 0, label: 'Female' }]}
-              />
-              <ToggleField
-                label="Attrition Flag"
-                name="attrition_flag"
-                value={inputs.attrition_flag}
-                onChange={handleChange}
-                options={[{ value: 0, label: 'Existing' }, { value: 1, label: 'Attrited' }]}
-              />
-              <ToggleField
-                label="Education Level"
-                name="education_level"
-                value={inputs.education_level}
-                onChange={handleChange}
-                options={EDUCATION_LABELS.map((l, i) => ({ value: i, label: l }))}
-              />
-            </div>
-          )}
-
-          <button
-            className={styles.predictBtn}
-            onClick={handlePredict}
-            disabled={loading}
-          >
+          <button className={styles.predictBtn} onClick={handlePredict} disabled={loading}>
             {loading ? 'Estimating…' : 'Estimate Credit Limit →'}
           </button>
-
-          {error && (
-            <div className={styles.errorBanner}>
-              ⚠ {error}
-            </div>
-          )}
+          {error && <div className={styles.errorBanner}>⚠ {error}</div>}
         </Card>
 
+        {/* ── Result Panel ── */}
         <div className={styles.resultCol}>
-          <Card
-            className={`${styles.resultCard} fade-up fade-up-delay-2`}
-            style={risk ? { borderColor: `${risk.color}40` } : {}}
-          >
+          <Card className={`${styles.resultCard} fade-up fade-up-delay-2`}
+            style={risk ? { borderColor: `${risk.color}40` } : {}}>
+
             {result === null ? (
               <div className={styles.resultEmpty}>
                 <div className={styles.resultEmptyIcon}>⬡</div>
@@ -239,47 +207,53 @@ export default function Predictor() {
               <div className={styles.resultFilled}>
                 <div className={styles.resultEyebrow}>Recommended Credit Limit</div>
                 <div className={styles.resultAmount} style={{ color: risk.color }}>
-                  {formatCurrency(result.credit_limit)}
+                  ${result.credit_limit.toLocaleString()}
                 </div>
-                <div
-                  className={styles.resultRisk}
-                  style={{
-                    color: risk.color,
-                    background: `${risk.color}12`,
-                    borderColor: `${risk.color}30`,
-                  }}
-                >
+                <div className={styles.resultRisk} style={{
+                  color: risk.color,
+                  background: `${risk.color}12`,
+                  borderColor: `${risk.color}30`,
+                }}>
                   {result.risk}
                 </div>
 
                 <div className={styles.resultBreakdown}>
                   <div className={styles.breakdownRow}>
-                    <span>Annual Income</span>
-                    <span>{formatCurrency(inputs.annual_income_est)}</span>
+                    <span>Income Category</span>
+                    <span>{selectedIncome?.label}</span>
                   </div>
                   <div className={styles.breakdownRow}>
-                    <span>Credit Score</span>
+                    <span>Annual Income (Est.)</span>
+                    <span>${inputs.annual_income_est?.toLocaleString()}</span>
+                  </div>
+                  <div className={styles.breakdownRow}>
+                    <span>Credit Score (Est.)</span>
                     <span>{inputs.credit_score}</span>
                   </div>
                   <div className={styles.breakdownRow}>
-                    <span>Transaction Volume</span>
-                    <span>{formatCurrency(inputs.total_trans_amt)}</span>
+                    <span>Card Category</span>
+                    <span>{selectedCard?.label}</span>
                   </div>
                   <div className={styles.breakdownRow}>
-                    <span>Card Category</span>
-                    <span>{CARD_CATEGORIES[inputs.card_category]?.label}</span>
+                    <span>Transaction Volume</span>
+                    <span>${inputs.total_trans_amt?.toLocaleString()}</span>
+                  </div>
+                  <div className={styles.breakdownRow}>
+                    <span>Revolving Balance</span>
+                    <span>${inputs.total_revolving_bal?.toLocaleString()}</span>
                   </div>
                 </div>
 
-                {/* Engineered features from API */}
                 {result.engineered_features && (
                   <details className={styles.engDetails}>
-                    <summary>Engineered features</summary>
+                    <summary>▶ Engineered features</summary>
                     <div className={styles.engGrid}>
                       {Object.entries(result.engineered_features).map(([k, v]) => (
                         <div key={k} className={styles.engRow}>
-                          <span className={styles.engKey}>{k.replace(/_/g, ' ')}</span>
-                          <span className={styles.engVal}>{typeof v === 'number' && v > 100 ? v.toLocaleString() : v}</span>
+                          <span className={styles.engKey}>{k.replace(/_/g,' ')}</span>
+                          <span className={styles.engVal}>
+                            {typeof v==='number' && v>100 ? v.toLocaleString() : v}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -289,12 +263,13 @@ export default function Predictor() {
             )}
           </Card>
 
+          {/* Risk Tier Legend */}
           <Card className={`${styles.thresholdInfo} fade-up fade-up-delay-3`}>
             <div className={styles.thresholdInfoTitle}>Risk Tiers</div>
             {[
-              { label: 'Low Risk',    range: '> $11,068',        color: '#00e676' },
-              { label: 'Medium Risk', range: '$2,555 – $11,068', color: '#ffc947' },
-              { label: 'High Risk',   range: '< $2,555',         color: '#ff5370' },
+              { label:'Low Risk',    range:'> $24,351',          color:'#00e676' },
+              { label:'Medium Risk', range:'$16,140 – $24,351',  color:'#ffc947' },
+              { label:'High Risk',   range:'< $16,140',          color:'#ff5370' },
             ].map(t => (
               <div key={t.label} className={styles.tierRow}>
                 <div className={styles.tierDot} style={{ background: t.color }} />

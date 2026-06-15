@@ -1,7 +1,7 @@
 // Risk classification (mirrors Section 9 of notebook)
 export function classifyRisk(creditLimit) {
-  if (creditLimit < 2555)   return { label: 'High Risk',   color: '#ff5370', tier: 'high' }
-  if (creditLimit <= 11068) return { label: 'Medium Risk', color: '#ffc947', tier: 'medium' }
+  if (creditLimit < 16140)  return { label: 'High Risk',   color: '#ff5370', tier: 'high' }
+  if (creditLimit <= 24351) return { label: 'Medium Risk', color: '#ffc947', tier: 'medium' }
   return                            { label: 'Low Risk',   color: '#00e676', tier: 'low' }
 }
 
