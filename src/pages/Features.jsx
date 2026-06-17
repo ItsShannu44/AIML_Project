@@ -8,6 +8,7 @@ import { useApi } from '../hooks/useApi.js'
 import { fetchFeatureImportance } from '../services/api.js'
 import styles from './Features.module.css'
 
+
 const CATEGORY_COLORS = {
   Income_Card_Interaction:  '#00e5ff',
   Annual_Income_Est:        '#00e5ff',
@@ -15,7 +16,7 @@ const CATEGORY_COLORS = {
   Monthly_Income_Est:       '#00e5ff',
   Credit_Score:             '#00e5ff',
   Card_Category:            '#b388ff',
-  Income_Category:          '#b388ff',
+  Income_Category:          '#b388ff',  
   Total_Trans_Amt:          '#ffc947',
   Total_Revolving_Bal:      '#ffc947',
   Customer_Age:             'var(--border-light)',
